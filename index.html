@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>شکار کسرها | جمع و تقسیم کسرها</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fecfef, #fecfef, #a8edea);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #2d3436;
+      text-align: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    h1 {
+      font-size: 2.8em;
+      margin: 20px 0;
+      color: #e17055;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    .container {
+      max-width: 750px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.95);
+      border-radius: 25px;
+      padding: 30px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      backdrop-filter: blur(10px);
+    }
+    .mode-selector {
+      margin: 20px 0;
+      display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 20px;
+      background: #fdcb6e;
+      color: #2d3436;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.1em;
+    }
+    .mode-btn:hover, .mode-btn.active {
+      background: #e17055;
+      color: white;
+      transform: scale(1.1);
+    }
+    .operation-selector {
+      margin: 20px 0;
+      display: flex; justify-content: center; gap: 15px;
+    }
+    .op-btn {
+      padding: 12px 25px;
+      border: 2px solid #ddd;
+      border-radius: 15px;
+      background: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.3em;
+    }
+    .op-btn.active {
+      background: #00b894;
+      color: white;
+      border-color: #00b894;
+      transform: scale(1.1);
+    }
+    .input-section {
+      margin: 25px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 15px;
+    }
+    .input-group {
+      margin: 15px 0;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    input {
+      font-size: 1.5em;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      width: 80px;
+      text-align: center;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    input:focus { border-color: #00b894; outline: none; }
+    label { font-weight: bold; color: #636e72; }
+    .problem {
+      font-size: 2.5em;
+      margin: 30px 0;
+      padding: 25px;
+      background: linear-gradient(45deg, #74b9ff, #0984e3);
+      color: white;
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(116,185,255,0.3);
+    }
+    .fraction {
+      display: inline-block;
+      padding: 10px 20px;
+      margin: 0 15px;
+      cursor: pointer;
+      transition: all 0.4s;
+      border-radius: 15px;
+      font-weight: bold;
+    }
+    .frac1 { background: rgba(255,255,255,0.3); }
+    .frac2 { background: rgba(255,255,255,0.3); }
+    .invert { 
+      transform: rotate(180deg) scale(1.1);
+      box-shadow: 0 0 20px rgba(255,255,255,0.8);
+      animation: spin 0.5s ease;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(180deg); }
+    }
+    .buttons {
+      margin: 25px 0;
+      display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+    }
+    button {
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 1.2em;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+    #invertBtn { background: #fd79a8; color: white; display: none; }
+    #multiplyBtn { background: #00b894; color: white; display: none; }
+    #addBtn { background: #00cec9; color: white; }
+    #newRandomBtn { background: #6c5ce7; color: white; }
+    button:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result {
+      font-size: 2em;
+      margin: 25px 0;
+      padding: 20px;
+      min-height: 70px;
+      background: #f1f2f6;
+      border-radius: 15px;
+      font-weight: bold;
+    }
+    .feedback {
+      font-size: 1.5em;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+    .correct { background: #00b894; color: white; animation: celebrate 0.6s infinite; }
+    .wrong { background: #e17055; color: white; }
+    @keyframes celebrate {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .score {
+      font-size: 1.8em;
+      margin: 20px 0;
+      color: #00b894;
+    }
+    .tutorial {
+      background: rgba(255,193,7,0.2);
+      padding: 20px;
+      border-radius: 15px;
+      margin: 20px 0;
+      font-size: 1.2em;
+      color: #856404;
+      border: 2px dashed #fdcb6e;
+    }
+    .challenge {
+      background: #ffeaa7;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 15px 0;
+      font-size: 1.1em;
+    }
+    footer {
+      margin-top: 40px;
+      font-size: 1em;
+      color: #636e72;
+    }
+    @media (max-width: 600px) {
+      .problem { font-size: 2em; }
+      input { width: 60px; font-size: 1.3em; }
+      .buttons { flex-direction: column; align-items: center; }
+      .operation-selector { flex-direction: column; }
+      .op-btn { font-size: 1.5em; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>شکار کسرها</h1>
+  <p>خلاقانه <strong>جمع</strong> و <strong>تقسیم</strong> کسرها را شکار کن!</p>
+
+  <div class="mode-selector">
+    <button class="mode-btn active" data-mode="simple">کسر ساده</button>
+    <button class="mode-btn" data-mode="mixed">عدد مخلوط</button>
+  </div>
+
+  <div class="operation-selector">
+    <button class="op-btn active" data-op="add">+</button>
+    <button class="op-btn" data-op="divide">÷</button>
+  </div>
+
+  <div class="tutorial" id="tutorial">
+    <strong>نحوه شکار:</strong><br>
+    ۱. کسرها را خودت وارد کن<br>
+    ۲. برای <strong>تقسیم</strong>: کسر دوم را <strong>لمس</strong> کن تا معکوس شود<br>
+    ۳. دکمه عملیات را بزن!<br>
+    ۴. یا شکار رندوم بزن!
+  </div>
+
+  <div class="score">امتیاز شکار: <span id="score">0</span> | چالش‌های حل‌شده: <span id="challenges">0</span></div>
+
+  <div class="input-section">
+    <div class="input-group">
+      <label>کسر اول: صورت</label>
+      <input type="number" id="num1" min="0" max="50" value="1">
+      <label>مخرج</label>
+      <input type="number" id="den1" min="1" max="20" value="2">
+    </div>
+    <div id="op-symbol" style="font-size:2.5em; margin: 10px;">+</div>
+    <div class="input-group">
+      <label>کسر دوم: صورت</label>
+      <input type="number" id="num2" min="0" max="50" value="3">
+      <label>مخرج</label>
+      <input type="number" id="den2" min="1" max="20" value="4">
+    </div>
+    <div id="mixed-inputs" style="display:none; margin-top:20px;">
+      <div class="input-group">
+        <label>عدد کامل اول</label>
+        <input type="number" id="whole1" min="0" max="10" value="0">
+      </div>
+      <div class="input-group">
+        <label>عدد کامل دوم</label>
+        <input type="number" id="whole2" min="0" max="10" value="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="problem" id="problem">
+    <span class="fraction frac1" id="f1">۱/۲</span>
+    <span id="op-display" style="font-size:1.3em;"> + </span>
+    <span class="fraction frac2" id="f2">۳/۴</span>
+    <span style="font-size:1.3em;"> = ?</span>
+  </div>
+
+  <div class="buttons">
+    <button id="invertBtn">معکوس کن</button>
+    <button id="multiplyBtn" disabled>ضرب کن</button>
+    <button id="addBtn">جمع کن</button>
+    <button id="newRandomBtn">شکار رندوم</button>
+  </div>
+
+  <div class="result" id="result">—</div>
+  <div class="feedback" id="feedback"></div>
+
+  <div class="challenge">
+    <strong>چالش دوگانه:</strong> هم جمع کن، هم تقسیم! کسرهای سخت = امتیاز بیشتر!
+  </div>
+</div>
+
+<footer>
+  طراحی شده توسط <strong>بدر</strong> | شکار بی‌پایان کسرها!
+</footer>
+
+<script>
+  let inverted = false;
+  let score = 0;
+  let challenges = 0;
+  let currentMode = 'simple';
+  let currentOp = 'add';
+  let userFrac1 = {whole:0, num:1, den:2};
+  let userFrac2 = {whole:0, num:3, den:4};
+
+  const els = {
+    num1: document.getElementById('num1'),
+    den1: document.getElementById('den1'),
+    num2: document.getElementById('num2'),
+    den2: document.getElementById('den2'),
+    whole1: document.getElementById('whole1'),
+    whole2: document.getElementById('whole2'),
+    f1: document.getElementById('f1'),
+    f2: document.getElementById('f2'),
+    opDisplay: document.getElementById('op-display'),
+    opSymbol: document.getElementById('op-symbol'),
+    invertBtn: document.getElementById('invertBtn'),
+    multiplyBtn: document.getElementById('multiplyBtn'),
+    addBtn: document.getElementById('addBtn'),
+    newRandomBtn: document.getElementById('newRandomBtn'),
+    result: document.getElementById('result'),
+    feedback: document.getElementById('feedback'),
+    score: document.getElementById('score'),
+    challenges: document.getElementById('challenges'),
+    tutorial: document.getElementById('tutorial')
+  };
+
+  // Mode & Operation Selectors
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelector('.mode-btn.active').classList.remove('active');
+      btn.classList.add('active');
+      currentMode = btn.dataset.mode;
+      document.getElementById('mixed-inputs').style.display = currentMode === 'mixed' ? 'block' : 'none';
+      updateDisplay();
+    });
+  });
+
+  document.querySelectorAll('.op-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelector('.op-btn.active').classList.remove('active');
+      btn.classList.add('active');
+      currentOp = btn.dataset.op;
+      updateOperation();
+    });
+  });
+
+  function updateOperation() {
+    const isDivide = currentOp === 'divide';
+    els.opDisplay.innerHTML = isDivide ? ' ÷ ' : ' + ';
+    els.opSymbol.innerHTML = isDivide ? '÷' : '+';
+    els.invertBtn.style.display = isDivide ? 'inline-block' : 'none';
+    els.multiplyBtn.style.display = isDivide ? 'inline-block' : 'none';
+    els.addBtn.style.display = isDivide ? 'none' : 'inline-block';
+    els.multiplyBtn.disabled = !isDivide || !inverted;
+    updateTutorial();
+    updateDisplay();
+  }
+
+  function updateTutorial() {
+    if (currentOp === 'add') {
+      els.tutorial.innerHTML = `<strong>جمع کسرها:</strong><br>مخرج مشترک پیدا کن، صورت‌ها را جمع کن!`;
+    } else {
+      els.tutorial.innerHTML = `<strong>تقسیم کسرها:</strong><br>کسر دوم را معکوس کن، سپس ضرب کن!`;
+    }
+  }
+
+  // Input listeners
+  ['num1','den1','num2','den2','whole1','whole2'].forEach(id => {
+    els[id].addEventListener('input', updateDisplay);
+  });
+
+  function updateDisplay() {
+    userFrac1.whole = parseInt(els.whole1.value) || 0;
+    userFrac1.num = parseInt(els.num1.value) || 0;
+    userFrac1.den = parseInt(els.den1.value) || 1;
+    userFrac2.whole = parseInt(els.whole2.value) || 0;
+    userFrac2.num = parseInt(els.num2.value) || 0;
+    userFrac2.den = parseInt(els.den2.value) || 1;
+
+    if (userFrac1.den === 0 || userFrac2.den === 0) return;
+
+    let frac1Str = userFrac1.whole ? `${userFrac1.whole} ${userFrac1.num}/${userFrac1.den}` : `${userFrac1.num}/${userFrac1.den}`;
+    let frac2Str = userFrac2.whole ? `${userFrac2.whole} ${userFrac2.num}/${userFrac2.den}` : `${userFrac2.num}/${userFrac2.den}`;
+    els.f1.innerHTML = frac1Str;
+    els.f2.innerHTML = frac2Str;
+    els.f2.classList.remove('invert');
+    inverted = false;
+    els.multiplyBtn.disabled = true;
+    els.result.innerHTML = '—';
+    els.feedback.innerHTML = '';
+  }
+
+  // Invert for division
+  els.f2.addEventListener('click', () => {
+    if (currentOp === 'divide' && !inverted && userFrac2.den !== 0) {
+      els.f2.classList.add('invert');
+      const temp = userFrac2.num;
+      userFrac2.num = userFrac2.den;
+      userFrac2.den = temp;
+      els.f2.innerHTML = userFrac2.whole ? `${userFrac2.whole} ${userFrac2.num}/${userFrac2.den}` : `${userFrac2.num}/${userFrac2.den}`;
+      inverted = true;
+      els.multiplyBtn.disabled = false;
+    }
+  });
+
+  els.invertBtn.addEventListener('click', () => els.f2.click());
+
+  // Operations
+  els.multiplyBtn.addEventListener('click', performDivision);
+  els.addBtn.addEventListener('click', performAddition);
+
+  function performDivision() {
+    if (!inverted) return;
+
+    let num1 = userFrac1.whole * userFrac1.den + userFrac1.num;
+    let den1 = userFrac1.den;
+    let num2_inv = userFrac2.num;
+    let den2_inv = userFrac2.den;
+
+    let res_num = num1 * num2_inv;
+    let res_den = den1 * den2_inv;
+    let g = gcd(res_num, res_den);
+    res_num /= g; res_den /= g;
+
+    let resStr = res_num >= res_den ? `${Math.floor(res_num / res_den)} ${res_num % res_den}/${res_den}` : `${res_num}/${res_den}`;
+    els.result.innerHTML = `= ${resStr}`;
+    awardPoints('تقسیم');
+  }
+
+  function performAddition() {
+    let num1 = userFrac1.whole * userFrac1.den + userFrac1.num;
+    let den1 = userFrac1.den;
+    let num2 = userFrac2.whole * userFrac2.den + userFrac2.num;
+    let den2 = userFrac2.den;
+
+    let commonDen = den1 * den2 / gcd(den1, den2);
+    let newNum1 = num1 * (commonDen / den1);
+    let newNum2 = num2 * (commonDen / den2);
+    let res_num = newNum1 + newNum2;
+    let res_den = commonDen;
+    let g = gcd(res_num, res_den);
+    res_num /= g; res_den /= g;
+
+    let resStr = res_num >= res_den ? `${Math.floor(res_num / res_den)} ${res_num % res_den}/${res_den}` : `${res_num}/${res_den}`;
+    els.result.innerHTML = `= ${resStr}`;
+    awardPoints('جمع');
+  }
+
+  function awardPoints(type) {
+    let difficulty = (userFrac1.den + userFrac2.den + userFrac1.whole + userFrac2.whole + Math.max(userFrac1.num, userFrac2.num, userFrac2.num)) / 10;
+    let points = Math.floor(15 + difficulty * 6 + (type === 'جمع' ? 5 : 0));
+    score += points;
+    challenges++;
+    els.score.innerHTML = score;
+    els.challenges.innerHTML = challenges;
+    els.feedback.innerHTML = `شکار ${type} موفق! +${points} امتیاز`;
+    els.feedback.className = 'feedback correct';
+    setTimeout(() => {
+      updateDisplay();
+      if (currentOp === 'divide') inverted = false;
+    }, 3000);
+  }
+
+  els.newRandomBtn.addEventListener('click', () => {
+    const r = () => Math.floor(Math.random() * 8) + 1;
+    const dr = () => Math.floor(Math.random() * 8) + 2;
+    const wr = () => Math.floor(Math.random() * 3);
+
+    if (currentMode === 'simple') {
+      els.num1.value = r(); els.den1.value = dr();
+      els.num2.value = r(); els.den2.value = dr();
+      els.whole1.value = 0; els.whole2.value = 0;
+    } else {
+      els.whole1.value = wr(); els.num1.value = r(); els.den1.value = dr();
+      els.whole2.value = wr(); els.num2.value = r(); els.den2.value = dr();
+    }
+    updateDisplay();
+  });
+
+  function gcd(x, y) {
+    x = Math.abs(x); y = Math.abs(y);
+    while (y) { let t = y; y = x % y; x = t; }
+    return x;
+  }
+
+  // Init
+  updateOperation();
+  updateDisplay();
+</script>
+
+</body>
+</html>
